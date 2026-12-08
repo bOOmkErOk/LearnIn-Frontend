@@ -1,1 +1,62 @@
-<p>login works!</p>
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-header">
+      <h1>Welcome back</h1>
+      <p>Log in to continue learning or manage your courses</p>
+    </div>
+
+        @if (errorMessage) {
+      <div class="error-banner">
+        {{ errorMessage }}
+        <div style="margin-top: 0.4rem;">
+          <a
+            [routerLink]="['/verify-email']"
+            [queryParams]="{ email: loginForm.controls.email.value }"
+            style="color: inherit; text-decoration: underline; font-weight: 600;"
+          >
+            Need to verify your email? Enter code →
+          </a>
+        </div>
+      </div>
+    }
+
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          placeholder="you@example.com"
+          [class.invalid]="loginForm.controls.email.invalid && loginForm.controls.email.touched"
+        />
+        @if (loginForm.controls.email.invalid && loginForm.controls.email.touched) {
+          <span class="field-error">Please enter a valid email address.</span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          placeholder="••••••••"
+          [class.invalid]="loginForm.controls.password.invalid && loginForm.controls.password.touched"
+        />
+        @if (loginForm.controls.password.invalid && loginForm.controls.password.touched) {
+          <span class="field-error">Password must be at least 8 characters.</span>
+        }
+      </div>
+
+      <button type="submit" class="btn btn-primary submit-btn" [disabled]="isLoading">
+        {{ isLoading ? 'Logging in...' : 'Log in' }}
+      </button>
+    </form>
+
+    <p class="auth-footer">
+      Don't have an account? <a routerLink="/register">Sign up</a>
+    </p>
+  </div>
+</div>

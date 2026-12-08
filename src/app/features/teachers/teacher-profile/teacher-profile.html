@@ -1,1 +1,74 @@
-<p>teacher-profile works!</p>
+<section class="profile-page">
+  <div class="container">
+    @if (loadingTeacher()) {
+      <div class="state-box">Loading creator profile...</div>
+    } @else if (!teacher()) {
+      <div class="state-box">Teacher not found.</div>
+    } @else {
+      <div class="profile-banner">
+        <div class="banner-left">
+          <div class="avatar-lg">
+            {{ teacher()!.firstName.charAt(0) }}{{ teacher()!.lastName.charAt(0) }}
+          </div>
+          <div>
+            <h1>{{ teacher()!.firstName }} {{ teacher()!.lastName }}</h1>
+            <p class="email">{{ teacher()!.email }}</p>
+            <span class="course-count">{{ teacherCourses().length }} Published Courses</span>
+          </div>
+        </div>
+
+        <div class="banner-right">
+          @if (isSubscribed()) {
+            <span class="active-badge">✓ Subscribed</span>
+          } @else {
+            <div class="price-info">
+              <span class="price">$19.99<span>/month</span></span>
+              <span class="price-note">Unlocks all courses by this creator</span>
+            </div>
+            <button
+              type="button"
+              class="btn btn-primary"
+              [disabled]="subscribing()"
+              (click)="onSubscribe()"
+            >
+              {{ subscribing() ? 'Subscribing...' : 'Subscribe Now' }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <h2 class="section-title">Courses by {{ teacher()!.firstName }}</h2>
+
+      @if (teacherCourses().length === 0) {
+        <div class="state-box">This creator hasn't published any courses yet.</div>
+      } @else {
+        <div class="courses-grid">
+          @for (course of teacherCourses(); track course.id) {
+            <article class="course-card">
+              <div class="card-top">
+                <span class="lesson-badge">{{ course.totalLessons }} lessons</span>
+                @if (isSubscribed()) {
+                  <span class="unlocked-pill">Unlocked</span>
+                }
+              </div>
+
+              <h3>{{ course.title }}</h3>
+              <p class="course-desc">{{ course.description }}</p>
+
+              <div class="card-footer">
+                <a [routerLink]="['/courses', course.id]" class="btn btn-outline btn-sm">
+                  Details & Preview
+                </a>
+                @if (isSubscribed()) {
+                  <a [routerLink]="['/courses', course.id, 'watch']" class="btn btn-primary btn-sm">
+                    Watch Now
+                  </a>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      }
+    }
+  </div>
+</section>

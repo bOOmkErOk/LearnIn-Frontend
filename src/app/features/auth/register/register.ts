@@ -1,11 +1,11 @@
 import { Component, inject } from '@angular/core';
-import { Router } from '@angular/router';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Store } from '@ngxs/store';
 import { Register } from '../../../store/auth/auth.actions';
 
 @Component({
-  imports: [],
+  imports: [ReactiveFormsModule, RouterLink],
   selector: 'app-register',
   styleUrl: './register.scss',
   templateUrl: './register.html',
@@ -20,13 +20,13 @@ export class RegisterComponent {
 
 
   registerForm = new FormGroup({
-    firstName: new FormControl('', [Validators.required, Validators.minLength(3)]),
-    lastName: new FormControl('', [Validators.required, Validators.minLength(3)]),
-    email: new FormControl('', [Validators.required, Validators.email]),
-    password: new FormControl('', [Validators.required, Validators.minLength(6)])
+    firstName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    lastName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
+    password: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(8)] })
   });
 
-  OnSubmit() {
+  onSubmit() {
 
     if (this.registerForm.invalid) {
       this.registerForm.markAllAsTouched();
@@ -41,13 +41,15 @@ export class RegisterComponent {
     this.store.dispatch(new Register(credentials)).subscribe({
       next: () => {
         this.isLoading = false;
-        this.router.navigate(['/login']);
+        this.router.navigate(['/verify-email'], {
+          queryParams: { email: credentials.email }
+        });
       },
-      error: (error) => {
+      error: (err) => {
         this.isLoading = false;
-        this.errorMessage = error;
+        this.errorMessage = err?.error?.message || 'Registration failed.';
       }
-    })
+    });
 
   }
 

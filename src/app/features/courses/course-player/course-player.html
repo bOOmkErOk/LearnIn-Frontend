@@ -1,1 +1,61 @@
-<p>course-player works!</p>
+<section class="player-page">
+  <div class="container">
+    <div class="top-bar">
+      <a [routerLink]="['/courses', course()?.id]" class="back-link">← Back to Course Overview</a>
+      @if (course()) {
+        <h1>{{ course()!.title }}</h1>
+      }
+    </div>
+
+    @if (loading()) {
+      <div class="state-box">Loading course player...</div>
+    } @else if (lessons().length === 0) {
+      <div class="state-box">No lessons available in this course yet.</div>
+    } @else {
+      <div class="player-layout">
+        <div class="video-section">
+          <div class="video-wrapper">
+            @if (activeLesson()?.videoUrl) {
+              <video [src]="activeLesson()!.videoUrl" controls autoplay class="lesson-video"></video>
+            } @else {
+              <div class="locked-screen">
+                <h3>Video Locked or Unavailable</h3>
+                <p>Make sure you have an active subscription to this teacher to unlock lesson videos.</p>
+                @if (course()) {
+                  <a [routerLink]="['/teachers', course()!.teacherId]" class="btn btn-primary">
+                    Subscribe to Creator
+                  </a>
+                }
+              </div>
+            }
+          </div>
+
+          @if (activeLesson()) {
+            <div class="lesson-details">
+              <span class="lesson-num">Lesson {{ activeLesson()!.sequenceNumber }}</span>
+              <h2>{{ activeLesson()!.title }}</h2>
+              <p>{{ activeLesson()!.description }}</p>
+            </div>
+          }
+        </div>
+
+        <aside class="playlist-sidebar">
+          <h3>Course Content ({{ lessons().length }})</h3>
+          <div class="playlist-items">
+            @for (lesson of lessons(); track lesson.id) {
+              <button
+                type="button"
+                class="playlist-item"
+                [class.active]="activeLesson()?.id === lesson.id"
+                (click)="selectLesson(lesson.id)"
+              >
+                <span class="num">{{ lesson.sequenceNumber }}</span>
+                <span class="title">{{ lesson.title }}</span>
+              </button>
+            }
+          </div>
+        </aside>
+      </div>
+    }
+  </div>
+</section>

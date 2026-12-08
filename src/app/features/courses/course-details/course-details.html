@@ -1,1 +1,77 @@
-<p>course-details works!</p>
+<section class="details-page">
+  <div class="container">
+    @if (loading()) {
+      <div class="state-box">Loading course details...</div>
+    } @else if (!course()) {
+      <div class="state-box">Course not found.</div>
+    } @else {
+      <div class="details-grid">
+        <div class="main-col">
+          <div class="promo-box">
+            @if (course()!.promoVideoUrl) {
+              <video [src]="course()!.promoVideoUrl" controls class="promo-video"></video>
+            } @else {
+              <div class="no-video">No promo preview video provided</div>
+            }
+          </div>
+
+          <div class="course-info">
+            <div class="meta-row">
+              <span class="badge">{{ lessons().length }} Lessons</span>
+              <a [routerLink]="['/teachers', course()!.teacherId]" class="creator-link">
+                View Creator Profile →
+              </a>
+            </div>
+
+            <h1>{{ course()!.title }}</h1>
+            <p class="description">{{ course()!.description }}</p>
+          </div>
+
+          <div class="curriculum">
+            <h2>Course Curriculum</h2>
+            @if (lessons().length === 0) {
+              <p class="empty-text">No lessons added to this course yet.</p>
+            } @else {
+              <div class="lesson-list">
+                @for (lesson of lessons(); track lesson.id) {
+                  <div class="lesson-row">
+                    <div class="lesson-left">
+                      <span class="seq-num">{{ lesson.sequenceNumber }}</span>
+                      <div>
+                        <h4>{{ lesson.title }}</h4>
+                        <p>{{ lesson.description }}</p>
+                      </div>
+                    </div>
+                    <span class="lesson-duration">{{ formatDuration(lesson.durationSeconds) }}</span>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <aside class="sidebar-col">
+          <div class="action-card">
+            @if (isSubscribed()) {
+              <span class="unlocked-tag">✓ Full Access Unlocked</span>
+              <h3>Ready to watch?</h3>
+              <p>Your subscription covers every lesson in this course.</p>
+              <a [routerLink]="['/courses', course()!.id, 'watch']" class="btn btn-primary full-width">
+                Start Watching
+              </a>
+            } @else {
+              <span class="locked-tag">Creator Subscription</span>
+              <h3>Unlock All Courses</h3>
+              <p>
+                Subscribe to this teacher once to unlock this course and every other course they publish.
+              </p>
+              <a [routerLink]="['/teachers', course()!.teacherId]" class="btn btn-primary full-width">
+                Subscribe to Creator
+              </a>
+            }
+          </div>
+        </aside>
+      </div>
+    }
+  </div>
+</section>

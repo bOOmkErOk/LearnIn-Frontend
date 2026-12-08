@@ -33,9 +33,10 @@ export class SubscriptionState {
         return state.loading;
     }
 
-    static isSubscribed(teacherid: number) {
-        createSelector([SubscriptionState], (state: SubscriptionStateModel) =>
-            state.subscriptions.some((s) => s.teacherId == teacherid && s.isCurrentlyActive))
+    static isSubscribed(teacherId: number) {
+        return createSelector([SubscriptionState], (state: SubscriptionStateModel) =>
+            state.subscriptions.some((s) => s.teacherId === teacherId && s.isCurrentlyActive)
+        );
     }
 
 

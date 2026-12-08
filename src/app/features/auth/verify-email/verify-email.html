@@ -1,0 +1,48 @@
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-header">
+      <h1>Verify Your Email</h1>
+      <p>Enter the verification code sent to your inbox</p>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="error-banner">{{ errorMessage() }}</div>
+    }
+
+    @if (successMessage()) {
+      <div class="success-banner">{{ successMessage() }}</div>
+    }
+
+    <form [formGroup]="verifyForm" (ngSubmit)="onSubmit()" class="auth-form">
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input id="email" type="email" formControlName="email" placeholder="you@example.com" />
+      </div>
+
+      <div class="form-group">
+        <label for="code">Verification Code</label>
+        <input id="code" type="text" formControlName="code" placeholder="Enter code from email" />
+      </div>
+
+      <button type="submit" class="btn btn-primary full-width" [disabled]="isLoading()">
+        {{ isLoading() ? 'Verifying...' : 'Verify Email' }}
+      </button>
+    </form>
+
+    <div class="resend-box">
+      <span>Didn't receive a code or it expired?</span>
+      <button
+        type="button"
+        class="resend-btn"
+        [disabled]="isResending()"
+        (click)="onResendCode()"
+      >
+        {{ isResending() ? 'Sending...' : 'Resend Code' }}
+      </button>
+    </div>
+
+    <p class="auth-footer">
+      Already verified? <a routerLink="/login">Sign in</a>
+    </p>
+  </div>
+</div>

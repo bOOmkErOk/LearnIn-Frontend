@@ -16,7 +16,7 @@ export class TeacherCatalog implements OnInit {
   teachers = signal<UserProfile[]>([]);
   searchQuery = signal('');
   loading = signal(true);
-
+  
   filteredTeachers = computed(() => {
     const query = this.searchQuery().toLowerCase().trim();
     if (!query) return this.teachers();

@@ -2,7 +2,7 @@ import { Action, Selector, State, StateContext } from "@ngxs/store";
 import { Course, Lesson } from "../../core/models/course.models";
 import { inject, Injectable } from "@angular/core";
 import { CourseService } from "../../core/services/course.service";
-import { CreateCourse, DeleteCourse, UpdateCourse } from "./course.actions";
+import { AddLesson, CreateCourse, DeleteCourse, DeleteLesson, LoadCourseById, LoadCourseLessons, LoadCourses, UpdateCourse, UpdateLesson } from "./course.actions";
 import { tap } from "rxjs";
 
 export interface CourseStateModel {
@@ -100,6 +100,52 @@ export class CourseState {
         next: (courses) => ctx.patchState({ courses, loading: false }),
         error: () => ctx.patchState({ loading: false })
       })
+    );
+  }
+
+  @Action(LoadCourseById)
+  loadCourseById(ctx: StateContext<CourseStateModel>, action: LoadCourseById) {
+    ctx.patchState({ loading: true });
+    return this.courseService.getCourseById(action.id).pipe(
+      tap({
+        next: (selectedCourse) => ctx.patchState({ selectedCourse, loading: false }),
+        error: () => ctx.patchState({ loading: false })
+      })
+    );
+  }
+
+  @Action(LoadCourseLessons)
+  loadCourseLessons(ctx: StateContext<CourseStateModel>, action: LoadCourseLessons) {
+    ctx.patchState({ loading: true });
+    return this.courseService.getCourseLessons(action.courseId).pipe(
+      tap({
+        next: (selectedCourseLessons) => ctx.patchState({ selectedCourseLessons, loading: false }),
+        error: () => ctx.patchState({ loading: false })
+      })
+    );
+  }
+
+   @Action(AddLesson)
+  addLesson(ctx: StateContext<CourseStateModel>, action: AddLesson) {
+    ctx.patchState({ loading: true });
+    return this.courseService.addLesson(action.payload).pipe(
+      tap(() => ctx.patchState({ loading: false }))
+    );
+  }
+
+  @Action(UpdateLesson)
+  updateLesson(ctx: StateContext<CourseStateModel>, action: UpdateLesson) {
+    ctx.patchState({ loading: true });
+    return this.courseService.updateLesson(action.id, action.payload).pipe(
+      tap(() => ctx.patchState({ loading: false }))
+    );
+  }
+
+  @Action(DeleteLesson)
+  deleteLesson(ctx: StateContext<CourseStateModel>, action: DeleteLesson) {
+    ctx.patchState({ loading: true });
+    return this.courseService.deleteLesson(action.id).pipe(
+      tap(() => ctx.patchState({ loading: false }))
     );
   }
 }

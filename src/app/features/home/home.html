@@ -1,1 +1,51 @@
-<p>home works!</p>
+<section class="hero">
+  <div class="container hero-content">
+    <span class="hero-badge">Creator-First Learning Platform</span>
+    <h1>Master new skills directly from independent creators</h1>
+    <p>
+      Subscribe once to your favorite teacher and unlock full access to every course and lesson they publish.
+    </p>
+    <div class="hero-actions">
+      <a routerLink="/teachers" class="btn btn-primary">Explore Teachers</a>
+      <a routerLink="/register" class="btn btn-outline">Start Teaching</a>
+    </div>
+  </div>
+</section>
+
+<section class="courses-section">
+  <div class="container">
+    <div class="section-header">
+      <h2>Available Courses</h2>
+      <span class="count-pill">{{ courses().length }} courses</span>
+    </div>
+
+    @if (loading()) {
+      <div class="state-box">Loading courses...</div>
+    } @else if (courses().length === 0) {
+      <div class="state-box">No courses published yet. Check back soon!</div>
+    } @else {
+      <div class="courses-grid">
+        @for (course of courses(); track course.id) {
+          <article class="course-card">
+            <div class="card-top">
+              <span class="lesson-badge">{{ course.totalLessons }} lessons</span>
+              <span class="duration-text">{{ formatDuration(course.totalDurationSeconds) }}</span>
+            </div>
+
+            <h3>{{ course.title }}</h3>
+            <p class="course-desc">{{ course.description }}</p>
+
+            <div class="card-footer">
+              <a [routerLink]="['/teachers', course.teacherId]" class="teacher-link">
+                View Creator →
+              </a>
+              <a [routerLink]="['/courses', course.id]" class="btn btn-primary btn-sm">
+                Watch Preview
+              </a>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </div>
+</section>

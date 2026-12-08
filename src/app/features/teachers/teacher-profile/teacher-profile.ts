@@ -8,6 +8,7 @@ import { AuthState } from '../../../store/auth/auth.state';
 import { SubscriptionState } from '../../../store/subscribtions/subscription.state';
 import { LoadCourses } from '../../../store/course/course.actions';
 import { CreateSubscription, LoadMySubscriptions } from '../../../store/subscribtions/subscribtion.actions';
+import { SubscriptionService } from '../../../core/services/subscription.service';
 
 @Component({
   imports: [RouterLink],
@@ -20,6 +21,7 @@ export class TeacherProfile implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private userService = inject(UserService);
+ private subscriptionService = inject(SubscriptionService);
 
   teacherId = signal<number>(0);
   teacher = signal<UserProfile | null>(null);
@@ -40,9 +42,7 @@ export class TeacherProfile implements OnInit {
     if (!id) return false;
     if (this.currentUser().id === id) return true;
 
-    return this.subscriptions().some(
-      (sub) => sub.teacherId === id && sub.isCurrentlyActive
-    );
+    return this.subscriptions().some((sub) => sub.teacherId === id);
   });
 
   ngOnInit(): void {
@@ -73,22 +73,13 @@ export class TeacherProfile implements OnInit {
     }
 
     this.subscribing.set(true);
-    this.store
-      .dispatch(
-        new CreateSubscription({
-          teacherId: this.teacherId(),
-          durationMonths: 1,
-          pricePaid: 19.99
-        })
-      )
-      .subscribe({
-        next: () => {
-          this.subscribing.set(false);
-          this.store.dispatch(new LoadMySubscriptions());
-        },
-        error: () => {
-          this.subscribing.set(false);
-        }
-      });
+    this.subscriptionService.createCheckoutSession(this.teacherId(), 1).subscribe({
+      next: (response) => {
+        window.location.href = response.url;
+      },
+      error: () => {
+        this.subscribing.set(false);
+      }
+    });
   }
 }

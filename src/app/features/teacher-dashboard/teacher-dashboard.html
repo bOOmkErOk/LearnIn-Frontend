@@ -1,1 +1,175 @@
-<p>teacher-dashboard works!</p>
+<section class="studio-page">
+  <div class="container">
+    <div class="studio-header">
+      <div>
+        <h1>Teacher Studio</h1>
+        <p>Create courses, upload lesson videos, and manage your curriculum</p>
+      </div>
+      <span class="badge-pill">{{ myCourses().length }} Published Courses</span>
+    </div>
+
+    <div class="studio-grid">
+      <!-- Left Column: Create / Edit Course Form -->
+      <div class="panel">
+        <h2>{{ editingCourseId() ? 'Edit Course' : 'Create New Course' }}</h2>
+
+        <form [formGroup]="courseForm" (ngSubmit)="onSaveCourse()" class="studio-form">
+          <div class="form-group">
+            <label>Course Title</label>
+            <input type="text" formControlName="title" placeholder="e.g. Complete C# & Clean Architecture" />
+          </div>
+
+          <div class="form-group">
+            <label>Description</label>
+            <textarea rows="3" formControlName="description" placeholder="What will students learn?"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Promo Video (MP4 / WebM)</label>
+            <div class="file-upload-box" [class.uploaded]="!!courseForm.controls.promoVideoUrl.value">
+              <input type="file" accept="video/*" (change)="onPromoVideoSelected($event)" />
+              @if (uploadingPromo()) {
+                <span class="upload-status uploading">Uploading promo video...</span>
+              } @else if (courseForm.controls.promoVideoUrl.value) {
+                <span class="upload-status success">✓ Promo video uploaded (click to replace)</span>
+              } @else {
+                <span class="upload-title">Click or drag promo video here</span>
+                <span class="upload-hint">MP4 or WebM up to 500MB</span>
+              }
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" [disabled]="loading() || uploadingPromo()">
+              {{ editingCourseId() ? 'Update Course' : 'Publish Course' }}
+            </button>
+            @if (editingCourseId()) {
+            <button type="button" class="btn btn-outline" (click)="resetCourseForm()">
+              Cancel
+            </button>
+            }
+          </div>
+        </form>
+      </div>
+
+      <!-- Right Column: Teacher's Courses List -->
+      <div class="panel">
+        <h2>Your Courses</h2>
+
+        @if (myCourses().length === 0) {
+        <p class="empty-msg">You haven't created any courses yet. Use the form on the left to publish your first one!
+        </p>
+        } @else {
+        <div class="course-list">
+          @for (course of myCourses(); track course.id) {
+          <div class="course-item" [class.selected]="managedCourse()?.id === course.id">
+            <div class="course-item-info">
+              <h3>{{ course.title }}</h3>
+              <span>{{ course.totalLessons }} lessons</span>
+            </div>
+
+            <div class="item-actions">
+              <button type="button" class="btn btn-primary btn-xs" (click)="onManageLessons(course)">
+                Lessons
+              </button>
+              <button type="button" class="btn btn-outline btn-xs" (click)="onEditCourse(course)">
+                Edit
+              </button>
+              <button type="button" class="btn btn-danger btn-xs" (click)="onDeleteCourse(course.id)">
+                Delete
+              </button>
+            </div>
+          </div>
+          }
+        </div>
+        }
+      </div>
+    </div>
+
+    <!-- Bottom Panel: Lesson Manager for Selected Course -->
+    @if (managedCourse()) {
+    <div class="panel lessons-panel">
+      <div class="lessons-header">
+        <h2>Manage Lessons: <span>{{ managedCourse()!.title }}</span></h2>
+        <button type="button" class="btn btn-outline btn-xs" (click)="managedCourse.set(null)">
+          Close
+        </button>
+      </div>
+
+      <div class="studio-grid">
+        <form [formGroup]="lessonForm" (ngSubmit)="onSaveLesson()" class="studio-form">
+          <h3>{{ editingLessonId() ? 'Edit Lesson' : 'Add New Lesson' }}</h3>
+
+          <div class="form-group">
+            <label>Lesson Title</label>
+            <input type="text" formControlName="title" placeholder="e.g. Setting up MediatR" />
+          </div>
+
+          <div class="form-group">
+            <label>Description</label>
+            <textarea rows="2" formControlName="description" placeholder="Short summary of this lesson"></textarea>
+          </div>
+
+          <div class="form-group">
+              <label>Lesson Video File (MP4 / WebM)</label>
+              <div class="file-upload-box" [class.uploaded]="!!lessonForm.controls.videoUrl.value">
+                <input type="file" accept="video/*" (change)="onLessonVideoSelected($event)" />
+                @if (uploadingLesson()) {
+                  <span class="upload-status uploading">Uploading video & detecting duration...</span>
+                } @else if (lessonForm.controls.videoUrl.value) {
+                  <span class="upload-status success">
+                    ✓ Video ready ({{ lessonForm.controls.durationSeconds.value }}s detected — click to replace)
+                  </span>
+                } @else {
+                  <span class="upload-title">Click or drag lesson video here</span>
+                  <span class="upload-hint">MP4 or WebM • Duration auto-detected</span>
+                }
+              </div>
+            </div>
+
+          <div class="form-group">
+            <label>Lesson Order (#)</label>
+            <input type="number" formControlName="sequenceNumber" min="1" />
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" [disabled]="loading() || uploadingLesson()">
+              {{ editingLessonId() ? 'Save Lesson' : 'Add Lesson' }}
+            </button>
+            @if (editingLessonId()) {
+            <button type="button" class="btn btn-outline" (click)="resetLessonForm()">
+              Cancel
+            </button>
+            }
+          </div>
+        </form>
+
+        <div class="lesson-list">
+          <h3>Current Curriculum ({{ lessons().length }})</h3>
+          @if (lessons().length === 0) {
+          <p class="empty-msg">No lessons added yet.</p>
+          } @else {
+          @for (lesson of lessons(); track lesson.id) {
+          <div class="course-item">
+            <div class="course-item-info">
+              <h4>#{{ lesson.sequenceNumber }} — {{ lesson.title }}</h4>
+              <span>{{ lesson.durationSeconds }}s</span>
+            </div>
+
+            <div class="item-actions">
+              <button type="button" class="btn btn-outline btn-xs" (click)="onEditLesson(lesson)">
+                Edit
+              </button>
+              <button type="button" class="btn btn-danger btn-xs" (click)="onDeleteLesson(lesson.id)">
+                Delete
+              </button>
+            </div>
+          </div>
+          }
+          }
+        </div>
+      </div>
+    </div>
+    }
+  </div>
+</section>

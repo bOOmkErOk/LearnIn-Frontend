@@ -1,1 +1,65 @@
-<p>student-dashboard works!</p>
+<section class="dashboard-page">
+  <div class="container">
+    <div class="page-header">
+      <h1>My Learning</h1>
+      <p>Manage your active creator subscriptions and continue watching unlocked courses</p>
+    </div>
+
+    <div class="section-block">
+      <div class="section-top">
+        <h2>Active Subscriptions ({{ activeSubscriptions().length }})</h2>
+        <a routerLink="/teachers" class="btn btn-outline btn-sm">Browse More Teachers</a>
+      </div>
+
+      @if (loadingSubs()) {
+        <div class="state-box">Loading your subscriptions...</div>
+      } @else if (activeSubscriptions().length === 0) {
+        <div class="state-box">
+          <p>You don't have any active teacher subscriptions yet.</p>
+          <a routerLink="/teachers" class="btn btn-primary" style="margin-top: 1rem;">
+            Find a Teacher
+          </a>
+        </div>
+      } @else {
+        <div class="subs-grid">
+          @for (sub of activeSubscriptions(); track sub.id) {
+            <div class="sub-card">
+              <div class="sub-header">
+                <span class="active-pill">Active</span>
+                <span class="price-tag">${{ sub.pricePaid }}/mo</span>
+              </div>
+              <h3>Creator #{{ sub.teacherId }}</h3>
+              <p class="dates">
+                Renews / Ends: <strong>{{ sub.endDate | date: 'mediumDate' }}</strong>
+              </p>
+              <a [routerLink]="['/teachers', sub.teacherId]" class="creator-link">
+                View Creator Profile →
+              </a>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="section-block">
+      <h2>Unlocked Courses ({{ unlockedCourses().length }})</h2>
+
+      @if (unlockedCourses().length === 0) {
+        <div class="state-box">Subscribe to a creator above to unlock their full course library.</div>
+      } @else {
+        <div class="courses-grid">
+          @for (course of unlockedCourses(); track course.id) {
+            <article class="course-card">
+              <span class="lesson-badge">{{ course.totalLessons }} lessons</span>
+              <h3>{{ course.title }}</h3>
+              <p class="course-desc">{{ course.description }}</p>
+              <a [routerLink]="['/courses', course.id, 'watch']" class="btn btn-primary full-width">
+                Continue Watching
+              </a>
+            </article>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</section>

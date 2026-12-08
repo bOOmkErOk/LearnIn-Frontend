@@ -1,1 +1,80 @@
-<p>register works!</p>
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-header">
+      <h1>Create an account</h1>
+      <p>Start learning from top creators on LearnIn</p>
+    </div>
+
+    @if (errorMessage) {
+      <div class="error-banner">{{ errorMessage }}</div>
+    }
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="auth-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="firstName">First Name</label>
+          <input
+            id="firstName"
+            type="text"
+            formControlName="firstName"
+            placeholder="Sandro"
+            [class.invalid]="registerForm.controls.firstName.invalid && registerForm.controls.firstName.touched"
+          />
+          @if (registerForm.controls.firstName.invalid && registerForm.controls.firstName.touched) {
+            <span class="field-error">First name is required.</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="lastName">Last Name</label>
+          <input
+            id="lastName"
+            type="text"
+            formControlName="lastName"
+            placeholder="Beridze"
+            [class.invalid]="registerForm.controls.lastName.invalid && registerForm.controls.lastName.touched"
+          />
+          @if (registerForm.controls.lastName.invalid && registerForm.controls.lastName.touched) {
+            <span class="field-error">Last name is required.</span>
+          }
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          placeholder="you@example.com"
+          [class.invalid]="registerForm.controls.email.invalid && registerForm.controls.email.touched"
+        />
+        @if (registerForm.controls.email.invalid && registerForm.controls.email.touched) {
+          <span class="field-error">Please enter a valid email address.</span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          placeholder="Minimum 8 characters"
+          [class.invalid]="registerForm.controls.password.invalid && registerForm.controls.password.touched"
+        />
+        @if (registerForm.controls.password.invalid && registerForm.controls.password.touched) {
+          <span class="field-error">Password must be at least 8 characters.</span>
+        }
+      </div>
+
+      <button type="submit" class="btn btn-primary submit-btn" [disabled]="isLoading">
+        {{ isLoading ? 'Creating account...' : 'Sign up' }}
+      </button>
+    </form>
+
+    <p class="auth-footer">
+      Already have an account? <a routerLink="/login">Log in</a>
+    </p>
+  </div>
+</div>

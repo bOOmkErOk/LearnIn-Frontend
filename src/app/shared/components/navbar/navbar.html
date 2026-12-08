@@ -1,1 +1,52 @@
-<p>navbar works!</p>
+<header class="navbar">
+  <div class="container navbar-content">
+    <a routerLink="/" class="brand">
+      <span class="brand-dot"></span>
+      Learn<span>In</span>
+    </a>
+
+    <nav class="nav-links">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        Courses
+      </a>
+      <a routerLink="/teachers" routerLinkActive="active">
+        Teachers
+      </a>
+
+      @if (isAuthenticated()) {
+        <a routerLink="/my-courses" routerLinkActive="active">
+          My Learning
+        </a>
+
+        @if (isTeacher()) {
+          <a routerLink="/teacher-dashboard" routerLinkActive="active" class="teacher-link">
+            Teacher Studio
+          </a>
+        }
+      }
+    </nav>
+
+    <div class="nav-actions">
+      @if (!isAuthenticated()) {
+        <a routerLink="/login" class="btn btn-outline">Log in</a>
+        <a routerLink="/register" class="btn btn-primary">Sign up</a>
+      } @else {
+        @if (!isTeacher()) {
+          <button
+            type="button"
+            class="btn btn-outline upgrade-btn"
+            [disabled]="isUpgrading"
+            (click)="onBecomeTeacher()"
+          >
+            {{ isUpgrading ? 'Upgrading...' : 'Become a Teacher' }}
+          </button>
+        }
+
+        <span class="user-greeting">Hi, {{ currentUser().firstName }}</span>
+        <button type="button" class="btn btn-danger" (click)="onLogout()">
+          Logout
+        </button>
+      }
+    </div>
+  </div>
+</header>

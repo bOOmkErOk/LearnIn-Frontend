@@ -6,9 +6,10 @@ import { AuthState } from '../../../store/auth/auth.state';
 import { LoadCourseById, LoadCourseLessons } from '../../../store/course/course.actions';
 import { SubscriptionState } from '../../../store/subscribtions/subscription.state';
 import { LoadMySubscriptions } from '../../../store/subscribtions/subscribtion.actions';
+import { RouterLink } from '@angular/router';
 
 @Component({
-  imports: [],
+  imports: [RouterLink],
   selector: 'app-course-details',
   styleUrl: './course-details.scss',
   templateUrl: './course-details.html',
@@ -32,7 +33,7 @@ export class CourseDetails implements OnInit {
     if (this.currentUser().id === currentCourse.teacherId) return true;
 
     return this.subscriptions().some(
-      (sub) => sub.teacherId === currentCourse.teacherId && sub.isCurrentlyActive
+      (sub) => sub.teacherId === currentCourse.teacherId
     );
   });
 
