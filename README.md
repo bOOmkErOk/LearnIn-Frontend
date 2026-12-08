@@ -1,59 +1,42 @@
-# LearninFrontend
+# LearnIn — Creator-Subscription EdTech SaaS (Frontend)
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+The modern **Angular** single-page application for **LearnIn**, a creator-subscription learning platform. Built with **Standalone Components**, **Angular Signals**, **NGXS State Management**, **Apollo GraphQL**, and **Stripe Checkout**.
 
-## Development server
+---
 
-To start a local development server, run:
+## Tech Stack
 
+- **Framework:** Angular (Standalone Components, Signals, Reactive Forms)
+- **State Management:** **NGXS** (`AuthState`, `CourseState`, `SubscriptionState`) with `localStorage` session persistence
+- **Data Fetching:**
+  - **Apollo Client (`apollo-angular`)** for GraphQL queries (catalog browsing, creator profiles, protected lesson lists, active subscriptions)
+  - **Angular `HttpClient`** + functional JWT `HttpInterceptor` for REST mutations and file uploads
+- **Styling:** Custom responsive dark-mode UI built with SCSS and CSS custom properties
+
+---
+
+## Key Features
+
+- **Authentication & SMTP Verification Flow:** Registration, 6-digit email verification with code resend support, and JWT route guards (`authGuard`, `teacherGuard`).
+- **Teacher Studio (`/teacher-dashboard`):**
+  - Create, edit, and delete courses and lessons.
+  - Drag-and-drop `.mp4` / `.webm` video uploader that automatically reads video duration metadata in the browser before uploading.
+- **Creator Profiles & Stripe Checkout (`/teachers/:id`):**
+  - View creator catalogs, subscribe via hosted **Stripe Checkout**, and unlock all courses immediately upon payment redirect.
+- **Course Player (`/courses/:id/watch`):**
+  - Subscription-gated HTML5 video player with interactive curriculum navigation and auto-advancing lesson selection.
+
+---
+
+## Local Setup
+
+### 1. Prerequisites
+- [Node.js](https://nodejs.org) (v20+)
+- Running instance of the [LearnIn Backend API](https://github.com) on `http://localhost:5205`
+
+### 2. Install & Run
 ```bash
-ng serve
+npm install
+npm start
 ```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Open `http://localhost:4200` in your browser.
