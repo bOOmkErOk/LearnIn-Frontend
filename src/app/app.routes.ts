@@ -42,7 +42,7 @@ export const routes: Routes = [
 {
   path: 'become-teacher',
   loadComponent: () =>
-    import('./features/become-teacher/become-teacher').then((m) => m.BecomeTeacher)
+    import('./features/become-teacher/become-teacher').then((m) => m.BecomeTeacherComponent)
 },
   { path: '**', redirectTo: '' }
 ];
