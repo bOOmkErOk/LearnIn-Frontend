@@ -1,0 +1,30 @@
+<div class="avatar-upload">
+  <div class="avatar-preview">
+    @if (avatarUrl(); as url) {
+      <img [src]="url" alt="Profile avatar" class="avatar-image" />
+    } @else {
+      <span class="avatar-fallback">LI</span>
+    }
+  </div>
+
+  <div class="avatar-controls">
+    <input
+      #fileInput
+      type="file"
+      accept="image/png,image/jpeg,image/webp"
+      class="avatar-input"
+      (change)="onFileSelected($event)"
+    />
+
+    <button
+      type="button"
+      class="btn btn-outline"
+      [disabled]="isUploading()"
+      (click)="fileInput.click()"
+    >
+      {{ isUploading() ? 'Uploading...' : 'Change avatar' }}
+    </button>
+
+    <span class="avatar-hint">PNG, JPG, or WebP</span>
+  </div>
+</div>

@@ -29,7 +29,14 @@ export class AuthService {
   }
 
   resendVerification(email: string): Observable<void> {
-  return this.http.post<void>(`${this.authUrl}/resend-verification`, { email });
-}
-  
+    return this.http.post<void>(`${this.authUrl}/resend-verification`, { email });
+  }
+  forgotPassword(email: string): Observable<void> {
+    return this.http.post<void>(`${this.authUrl}/forgot-password`, { email });
+  }
+
+  resetPassword(payload: { email: string; code: string; newPassword: string }): Observable<void> {
+    return this.http.post<void>(`${this.authUrl}/reset-password`, payload);
+  }
+
 }

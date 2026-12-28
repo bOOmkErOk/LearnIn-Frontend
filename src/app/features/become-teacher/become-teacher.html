@@ -1,0 +1,49 @@
+<section class="creator-page">
+    <div class="container">
+        <div class="creator-card">
+            <button type="button" class="back-link" (click)="goBack()">
+                ← Back
+            </button>
+            <span class="creator-badge">Creator Program</span>
+            <h1>Share what you know. Keep 85% of every subscription.</h1>
+            <p class="creator-subtitle">
+                Publish structured video courses on LearnIn and earn recurring monthly revenue directly from your
+                students.
+            </p>
+
+            <div class="perks-grid">
+                <div class="perk-item">
+                    <h3>85% Revenue Share</h3>
+                    <p>Students subscribe directly to you for $19.99/mo, and 85% goes straight into your creator
+                        balance.</p>
+                </div>
+                <div class="perk-item">
+                    <h3>Unlimited Courses</h3>
+                    <p>Organize lessons, upload HD videos, and grow a full library unlocked by a single membership.</p>
+                </div>
+                <div class="perk-item">
+                    <h3>Instant Studio Access</h3>
+                    <p>Manage courses, track active subscribers, and monitor earnings from your Teacher Studio.</p>
+                </div>
+            </div>
+
+            @if (errorMessage) {
+            <div class="error-banner">{{ errorMessage }}</div>
+            }
+
+            <div class="creator-actions">
+                @if (!isAuthenticated()) {
+                <a routerLink="/register" class="btn btn-primary btn-lg">Create Free Account to Start</a>
+                <a routerLink="/login" class="btn btn-outline btn-lg">I Already Have an Account</a>
+                } @else if (isTeacher()) {
+                <a routerLink="/teacher-dashboard" class="btn btn-primary btn-lg">Open Teacher Studio →</a>
+                } @else {
+                <button type="button" class="btn btn-primary btn-lg" [disabled]="isUpgrading"
+                    (click)="onConfirmUpgrade()">
+                    {{ isUpgrading ? 'Activating Teacher Studio...' : 'Activate Teacher Account & Open Studio' }}
+                </button>
+                }
+            </div>
+        </div>
+    </div>
+</section>

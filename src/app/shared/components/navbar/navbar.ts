@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { BecomeTeacher, Logout } from '../../../store/auth/auth.actions';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { Store } from '@ngxs/store';
@@ -18,7 +18,15 @@ export class Navbar {
   isAuthenticated = this.store.selectSignal(AuthState.isAuthenticated);
   isTeacher = this.store.selectSignal(AuthState.isTeacher);
   currentUser = this.store.selectSignal(AuthState.currentUser);
+  menuOpen = signal(false);
 
+  toggleMenu(): void {
+    this.menuOpen.update((open) => !open);
+  }
+
+  closeMenu(): void {
+    this.menuOpen.set(false);
+  }
   isUpgrading = false;
 
   onBecomeTeacher(): void {

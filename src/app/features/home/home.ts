@@ -3,6 +3,7 @@ import { Store } from '@ngxs/store';
 import { CourseState } from '../../store/course/course.state';
 import { LoadCourses } from '../../store/course/course.actions';
 import { RouterLink } from '@angular/router';
+import { AuthState } from '../../store/auth/auth.state';
 
 @Component({
   imports: [RouterLink],
@@ -13,7 +14,8 @@ import { RouterLink } from '@angular/router';
 export class Home implements OnInit {
 
   private store = inject(Store);
-
+  isAuthenticated = this.store.selectSignal(AuthState.isAuthenticated);
+  isTeacher = this.store.selectSignal(AuthState.isTeacher)
   courses = this.store.selectSignal(CourseState.courses);
   loading = this.store.selectSignal(CourseState.loading);
 
@@ -22,9 +24,9 @@ export class Home implements OnInit {
   onSearch = computed(() => {
 
     var query = this.userinput().toLowerCase().trim()
-    
-    
-    return this.courses().filter((c) => c.title.toLowerCase().includes(query) || c.description.toLowerCase().includes(query));  
+
+
+    return this.courses().filter((c) => c.title.toLowerCase().includes(query) || c.description.toLowerCase().includes(query));
   })
 
   ngOnInit(): void {

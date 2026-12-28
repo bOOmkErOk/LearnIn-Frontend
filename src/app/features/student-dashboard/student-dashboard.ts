@@ -6,9 +6,10 @@ import { LoadMySubscriptions } from '../../store/subscribtions/subscribtion.acti
 import { LoadCourses } from '../../store/course/course.actions';
 import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
+import { AvatarUpload } from '../../shared/components/avatar-upload/avatar-upload';
 
 @Component({
- imports: [RouterLink, DatePipe],
+ imports: [RouterLink, DatePipe, AvatarUpload],
   selector: 'app-student-dashboard',
   styleUrl: './student-dashboard.scss',
   templateUrl: './student-dashboard.html',
@@ -20,9 +21,10 @@ export class StudentDashboard implements OnInit {
   loadingSubs = this.store.selectSignal(SubscriptionState.loading);
   allCourses = this.store.selectSignal(CourseState.courses);
 
-  activeSubscriptions = computed(() =>
-    this.subscriptions().filter((sub) => sub.isCurrentlyActive)
-  );
+  activeSubscriptions = computed(() => {
+    const now = new Date();
+    return this.subscriptions().filter((sub) => new Date(sub.endDate) >= now);
+  });
 
   unlockedCourses = computed(() => {
     const activeTeacherIds = new Set(this.activeSubscriptions().map((s) => s.teacherId));

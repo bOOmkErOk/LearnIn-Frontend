@@ -1,52 +1,76 @@
 <header class="navbar">
   <div class="container navbar-content">
-    <a routerLink="/" class="brand">
+    <a routerLink="/" class="brand" (click)="closeMenu()">
       <span class="brand-dot"></span>
       Learn<span>In</span>
     </a>
 
-    <nav class="nav-links">
-      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
-        Courses
-      </a>
-      <a routerLink="/teachers" routerLinkActive="active">
-        Teachers
-      </a>
+    <button
+      type="button"
+      class="menu-toggle"
+      [class.open]="menuOpen()"
+      [attr.aria-expanded]="menuOpen()"
+      aria-label="Toggle navigation menu"
+      (click)="toggleMenu()"
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
 
-      @if (isAuthenticated()) {
-        <a routerLink="/my-courses" routerLinkActive="active">
-          My Learning
+    <div class="navbar-collapse" [class.open]="menuOpen()">
+      <nav class="nav-links">
+        <a
+          routerLink="/"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          (click)="closeMenu()"
+        >
+          Courses
+        </a>
+        <a routerLink="/teachers" routerLinkActive="active" (click)="closeMenu()">
+          Teachers
         </a>
 
-        @if (isTeacher()) {
-          <a routerLink="/teacher-dashboard" routerLinkActive="active" class="teacher-link">
-            Teacher Studio
+        @if (isAuthenticated()) {
+          <a routerLink="/my-courses" routerLinkActive="active" (click)="closeMenu()">
+            My Learning
+          </a>
+
+          @if (isTeacher()) {
+            <a
+              routerLink="/teacher-dashboard"
+              routerLinkActive="active"
+              class="teacher-link"
+              (click)="closeMenu()"
+            >
+              Teacher Studio
+            </a>
+          }
+        }
+      </nav>
+
+      <div class="nav-actions">
+        @if (!isAuthenticated()) {
+          <a routerLink="/login" class="btn btn-outline" (click)="closeMenu()">Log in</a>
+          <a routerLink="/register" class="btn btn-primary" (click)="closeMenu()">Sign up</a>
+        } @else {
+         @if (!isTeacher()) {
+          <a
+            routerLink="/become-teacher"
+            class="btn btn-outline upgrade-btn"
+            (click)="closeMenu()"
+          >
+            Become a Teacher
           </a>
         }
-      }
-    </nav>
 
-    <div class="nav-actions">
-      @if (!isAuthenticated()) {
-        <a routerLink="/login" class="btn btn-outline">Log in</a>
-        <a routerLink="/register" class="btn btn-primary">Sign up</a>
-      } @else {
-        @if (!isTeacher()) {
-          <button
-            type="button"
-            class="btn btn-outline upgrade-btn"
-            [disabled]="isUpgrading"
-            (click)="onBecomeTeacher()"
-          >
-            {{ isUpgrading ? 'Upgrading...' : 'Become a Teacher' }}
+          <span class="user-greeting">Hi, {{ currentUser().firstName }}</span>
+          <button type="button" class="btn btn-danger" (click)="onLogout(); closeMenu()">
+            Logout
           </button>
         }
-
-        <span class="user-greeting">Hi, {{ currentUser().firstName }}</span>
-        <button type="button" class="btn btn-danger" (click)="onLogout()">
-          Logout
-        </button>
-      }
+      </div>
     </div>
   </div>
 </header>

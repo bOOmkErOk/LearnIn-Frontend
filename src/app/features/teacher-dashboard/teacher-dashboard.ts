@@ -6,9 +6,10 @@ import { AuthState } from '../../store/auth/auth.state';
 import { LoadCourses, UpdateCourse, CreateCourse, DeleteCourse, LoadCourseLessons, UpdateLesson, AddLesson, DeleteLesson } from '../../store/course/course.actions';
 import { CourseState } from '../../store/course/course.state';
 import { CourseService } from '../../core/services/course.service';
+import { AvatarUpload } from '../../shared/components/avatar-upload/avatar-upload';
 
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, AvatarUpload],
   selector: 'app-teacher-dashboard',
   styleUrl: './teacher-dashboard.scss',
   templateUrl: './teacher-dashboard.html',

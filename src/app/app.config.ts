@@ -13,6 +13,7 @@ import { AuthState } from './store/auth/auth.state';
 import { environment } from './enviroments/enviroment';
 import { CourseState } from './store/course/course.state';
 import { SubscriptionState } from './store/subscribtions/subscription.state';
+import { AvatarState } from './store/avatar/avatar.state';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -20,7 +21,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideHttpClient(withInterceptors([authInterceptor])),
     provideStore(
-      [AuthState, CourseState, SubscriptionState],
+      [AuthState, CourseState, SubscriptionState, AvatarState],
       withNgxsStoragePlugin({ keys: ['auth'] })
     ),
     provideApollo(() => {
