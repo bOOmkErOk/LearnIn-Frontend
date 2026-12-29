@@ -5,8 +5,19 @@
       <p>Start learning from top creators on LearnIn</p>
     </div>
 
-    @if (errorMessage) {
-      <div class="error-banner">{{ errorMessage }}</div>
+    @if (errorMessage()) {
+      <div class="error-banner">
+        {{ errorMessage() }}
+        <div style="margin-top: 0.45rem;">
+          <a
+            [routerLink]="['/verify-email']"
+            [queryParams]="{ email: registerForm.controls.email.value || null }"
+            style="color: inherit; text-decoration: underline; font-weight: 600;"
+          >
+            Already registered? Verify your email →
+          </a>
+        </div>
+      </div>
     }
 
     <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="auth-form">
@@ -68,13 +79,20 @@
         }
       </div>
 
-      <button type="submit" class="btn btn-primary submit-btn" [disabled]="isLoading">
-        {{ isLoading ? 'Creating account...' : 'Sign up' }}
+      <button type="submit" class="btn btn-primary submit-btn" [disabled]="isLoading()">
+        {{ isLoading() ? 'Creating account...' : 'Sign up' }}
       </button>
     </form>
 
     <p class="auth-footer">
       Already have an account? <a routerLink="/login">Log in</a>
+      <br />
+      <span style="display: inline-block; margin-top: 0.4rem;">
+        Need to verify an existing account?
+        <a [routerLink]="['/verify-email']" [queryParams]="{ email: registerForm.controls.email.value || null }">
+          Enter verification code
+        </a>
+      </span>
     </p>
   </div>
 </div>

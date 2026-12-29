@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Store } from '@ngxs/store';
@@ -11,13 +11,11 @@ import { Login } from '../../../store/auth/auth.actions';
   templateUrl: './login.html',
 })
 export class LoginComponent {
-
   private store = inject(Store);
   private router = inject(Router);
 
-  errorMessage = '';
-  isLoading = false;
-
+  errorMessage = signal('');
+  isLoading = signal(false);
 
   loginForm = new FormGroup({
     email: new FormControl('', {
@@ -30,26 +28,30 @@ export class LoginComponent {
     })
   });
 
-
   onSubmit(): void {
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
       return;
     }
 
-    this.isLoading = true;
-    this.errorMessage = '';
+    this.isLoading.set(true);
+    this.errorMessage.set('');
 
     const credentials = this.loginForm.getRawValue();
 
     this.store.dispatch(new Login(credentials)).subscribe({
       next: () => {
-        this.isLoading = false;
+        this.isLoading.set(false);
         this.router.navigate(['/']);
       },
       error: (err) => {
-        this.isLoading = false;
-        this.errorMessage = err.error?.message || 'Invalid email or password';
+        this.isLoading.set(false);
+        const msg =
+          err?.error?.message ||
+          err?.error?.description ||
+          (typeof err?.error === 'string' ? err.error : '') ||
+          'Invalid email or password';
+        this.errorMessage.set(msg);
       }
     });
   }
